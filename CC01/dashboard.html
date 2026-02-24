@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="dashboard">
+
+    <div class="menu">
+        <h3>Menu</h3>
+        <p onclick="show('add')">1. Add A Student</p>
+        <p onclick="show('view')">2. View Student List</p>
+        <p onclick="show('search')">3. Search A Student</p>
+        <p onclick="show('update')">4. Update Student List</p>
+        <p onclick="show('delete')">5. Remove A Student</p><br>
+        <p onclick="logout()">Logout</p>
+    </div>
+
+    <div class="content" id="contentArea">
+        <h3>Welcome!</h3>
+        <p>Select A Menu Option From The Left.</p>
+    </div>
+
+</div>
+
+<script>
+let students = JSON.parse(localStorage.getItem("students")) || [];
+
+function saveStudents() {
+    localStorage.setItem("students", JSON.stringify(students));
+}
+
+function show(section) {
+    let c = document.getElementById("contentArea");
+
+    if(section === "add") {
+        c.innerHTML = `
+            <h3>Add Student</h3>
+            <input id="name">
+            <button onclick="add()">Add</button>
+        `;
+    }
+
+    if(section === "view") {
+        let list = "<ul>";
+        students.forEach(s => list += "<li>"+s+"</li>");
+        list += "</ul>";
+        c.innerHTML = "<h3>Student List</h3>" + list;
+    }
+
+    if(section === "search") {
+        c.innerHTML = `
+            <h3>Search</h3>
+            <input id="searchName">
+            <button onclick="search()">Search</button>
+            <p id="result"></p>
+        `;
+    }
+
+    if(section === "update") {
+        c.innerHTML = `
+            <h3>Update</h3>
+            <input id="oldName" placeholder="Old Name">
+            <input id="newName" placeholder="New Name">
+            <button onclick="update()">Update</button>
+        `;
+    }
+
+    if(section === "delete") {
+        c.innerHTML = `
+            <h3>Delete</h3>
+            <input id="deleteName">
+            <button onclick="remove()">Delete</button>
+        `;
+    }
+}
+
+function add() {
+    let name = document.getElementById("name").value;
+    students.push(name);
+    saveStudents();
+    alert("Student Has Been Added On The List!");
+}
+
+function search() {
+    let name = document.getElementById("searchName").value;
+    let result = document.getElementById("result");
+    result.innerHTML = students.includes(name) ? "Student Found!" : "Student Not found.";
+}
+
+function update() {
+    let oldName = document.getElementById("oldName").value;
+    let newName = document.getElementById("newName").value;
+    let i = students.indexOf(oldName);
+    if(i !== -1) {
+        students[i] = newName;
+        saveStudents();
+        alert("The List Has Been Updated.");
+    } else alert("Student Not found.");
+}
+
+function remove() {
+    let name = document.getElementById("deleteName").value;
+    let i = students.indexOf(name);
+    if(i !== -1) {
+        students.splice(i,1);
+        saveStudents();
+        alert("Student Has Been Removed From The List.");
+    } else alert("Student Not found.");
+}
+
+function logout() {
+    window.location.href = "index.html";
+}
+</script>
+
+</body>
+</html>
